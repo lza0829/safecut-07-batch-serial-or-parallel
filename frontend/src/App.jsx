@@ -12,8 +12,10 @@ import Recover from "./pages/Recover";
 import AxisState from "./pages/AxisState";
 import Events from "./pages/Events";
 import Verify from "./pages/Verify";
+import Orchestrate from "./pages/Orchestrate";
 
 const links = [
+  ["/orchestrate", "多轴编排"],
   ["/", "轴册"],
   ["/commands", "指令槽"],
   ["/policy", "限幅钉"],
@@ -47,6 +49,8 @@ export default function App() {
       </header>
       <main className="main">
         <Routes>
+          <Route path="/orchestrate" element={<Orchestrate />} />
+          <Route path="/编排" element={<Orchestrate />} />
           <Route path="/" element={<Axes />} />
           <Route path="/commands" element={<Commands />} />
           <Route path="/policy" element={<Policy />} />

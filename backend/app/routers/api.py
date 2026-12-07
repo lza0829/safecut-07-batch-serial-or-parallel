@@ -1,6 +1,7 @@
 from __future__ import annotations
 from fastapi import APIRouter, Body
 from app.services import motion as m
+from app.services import orchestrate as orch
 
 router = APIRouter()
 
@@ -103,3 +104,73 @@ def events():
 @router.get("/安切合缝")
 def verify():
     return m.verify()
+
+
+# ===================== 多轴编排：唯一权威口 + dual-wave-jia 波账 =====================
+# 权威只认编排口这一枚开关（orchestration 单行表）；发波只快照当前档，不收 mode 入参。
+
+@router.get("/编排口")
+def orch_mode_get():
+    return orch.authority_view()
+
+
+@router.post("/编排口")
+def orch_mode_set(body: dict = Body(...)):
+    return orch.set_mode(body.get("mode", body.get("编排档", "")))
+
+
+@router.post("/编排/发波")
+def orch_send_wave(body: dict = Body(default={})):
+    return orch.send_wave(body)
+
+
+@router.get("/编排/波/latest")
+def orch_wave_latest():
+    return orch.latest_wave()
+
+
+@router.get("/编排/波")
+def orch_wave_list():
+    return orch.list_waves()
+
+
+@router.get("/编排/波/{wid}")
+def orch_wave_detail(wid: int):
+    detail = orch.wave_detail(wid)
+    if detail is None:
+        return {"结果": "无此波", "说明": f"波 #{wid} 不存在"}
+    return detail
+
+
+# ---- ASCII 别名：同一权威、同一波账，供脚本化验收与 OpenAPI 发现 ----
+@router.get("/orchestration/mode")
+def orch_mode_get_alias():
+    return orch.authority_view()
+
+
+@router.post("/orchestration/mode")
+def orch_mode_set_alias(body: dict = Body(...)):
+    return orch.set_mode(body.get("mode", body.get("编排档", "")))
+
+
+@router.post("/orchestrate/wave")
+def orch_send_wave_alias(body: dict = Body(default={})):
+    return orch.send_wave(body)
+
+
+@router.get("/orchestrate/wave/latest")
+def orch_wave_latest_alias():
+    return orch.latest_wave()
+
+
+@router.get("/orchestrate/waves")
+def orch_wave_list_alias():
+    return orch.list_waves()
+
+
+@router.get("/orchestrate/wave/{wid}")
+def orch_wave_detail_alias(wid: int):
+    detail = orch.wave_detail(wid)
+    if detail is None:
+        return {"结果": "无此波", "说明": f"wave #{wid} not found"}
+    return detail

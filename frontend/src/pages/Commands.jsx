@@ -13,11 +13,13 @@ export default function Commands() {
       <div className="panel">
         <div className="row"><button type="button" className="ghost" onClick={load}>刷新</button></div>
         <table>
-          <thead><tr><th>号</th><th>轴</th><th>类型</th><th>目标</th><th>速度</th><th>状态</th><th>备注</th></tr></thead>
+          <thead><tr><th>号</th><th>波</th><th>轴</th><th>类型</th><th>目标</th><th>速度</th><th>状态</th><th>备注</th></tr></thead>
           <tbody>
             {list.map((c) => (
               <tr key={c.id}>
-                <td>{c.id}</td><td>{c.axis_id}</td><td>{c.kind}</td>
+                <td>{c.id}</td>
+                <td>{c.wave_id ? <span className="tag" title={`第 ${c.wave_seq ?? "?"} 笔`}>波#{c.wave_id}·{c.wave_seq ?? "-"}</span> : "-"}</td>
+                <td>{c.axis_id}</td><td>{c.kind}</td>
                 <td>{c.target ?? "-"}</td><td>{c.speed ?? "-"}</td><td>{c.status}</td><td>{c.note}</td>
               </tr>
             ))}

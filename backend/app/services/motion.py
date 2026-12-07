@@ -284,11 +284,25 @@ def verify():
             if e and e["engaged"] and c["status"] == "running":
                 bad.append(f"指令 {c['id']} 急停下仍 running")
         ok = len(bad) == 0
-        return {
-            "结果": "合缝" if ok else "撕裂",
-            "说明": "指令册与轴态一致" if ok else "；".join(bad),
-            "对齐": ok,
-            "轴数": len(axes),
-            "未完指令": len(open_cmds),
-            "急停": bool(e and e["engaged"]),
-        }
+
+    # 编排波账合缝：串行不得双轴重叠、并行必须有重叠迹、完成序与终角账齐全。
+    wave_count = running_waves = 0
+    try:
+        from app.services.orchestrate import wave_seam
+        wave_bad, wave_count, running_waves = wave_seam()
+        bad.extend(wave_bad)
+    except Exception as exc:  # 编排账本身异常也算撕裂，不许静默
+        bad.append(f"编排波账核对失败：{exc}")
+    ok = len(bad) == 0
+
+    return {
+        "结果": "合缝" if ok else "撕裂",
+        "说明": "指令册与轴态一致" if ok else "；".join(bad),
+        "对齐": ok,
+        "轴数": len(axes),
+        "未完指令": len(open_cmds),
+        "急停": bool(e and e["engaged"]),
+        "编排波数": wave_count,
+        "在途波": running_waves,
+        "波账齐": wave_count > 0 and not any("波#" in b for b in bad),
+    }

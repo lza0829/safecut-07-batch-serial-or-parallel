@@ -4,6 +4,10 @@ from app.db import db, one, log
 
 def seed_if_empty() -> None:
     with db() as con:
+        # 编排口权威行必须始终存在（旧库升级也补），默认串行。
+        con.execute(
+            "INSERT OR IGNORE INTO orchestration(id, mode, updated_by) VALUES (1, 'serial', 'seed')"
+        )
         if one(con, "SELECT id FROM axes LIMIT 1"):
             return
         axes = [
@@ -27,4 +31,4 @@ def seed_if_empty() -> None:
                 ("IL-MODE", "示教钥匙", 1),
             ],
         )
-        log(con, "seed", "种子轴、限幅、互锁与急停柱已落")
+        log(con, "seed", "种子轴、限幅、互锁、编排口与急停柱已落")

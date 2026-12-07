@@ -35,4 +35,11 @@ export const api = {
   events: () => req("/事记卷"),
   verify: () => req("/安切合缝"),
   health: () => req("/健康"),
+  // 多轴编排：编排口权威 + dual-wave-jia 波账
+  orchMode: () => req("/编排口"),
+  setOrchMode: (mode) => req("/编排口", { method: "POST", body: JSON.stringify({ mode }) }),
+  orchSendWave: (body) => req("/编排/发波", { method: "POST", body: JSON.stringify(body) }),
+  orchWaves: () => req("/编排/波"),
+  orchLatest: () => req("/编排/波/latest"),
+  orchWave: (id) => req(`/编排/波/${id}`),
 };
